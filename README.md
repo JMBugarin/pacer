@@ -209,7 +209,8 @@ make check     # cargo fmt, clippy, cargo test, ruff, pytest
 - The traces carry no prompt content, only lengths, types, turns and block hashes. A real
   server knows more (tool calls, system prompt identity), which could change what is
   predictable.
-- Per-workload models, and no guard yet against a model that stops fitting its traffic.
+- Models are workload-specific. In 48 transfer tests the [optional drift guard](docs/decisions.md#opt-in-guard-for-distribution-shift)
+  improved 17 hit ratios and lowered two. The headline runs leave it off.
 - Some selected heuristic settings sit at the edge of their grid (S3-FIFO's small-queue share
   in 7 of 16 cells, GDSF's depth weight in 15).
 

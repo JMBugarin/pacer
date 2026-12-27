@@ -139,3 +139,12 @@ Eviction starts from the actual resident blocks and their last touch times. No b
 are copied from the shadow. This doubles cache state until the switch, and victim timings
 exclude the shadow. The thresholds are experimental. The published Pacer results use
 the unguarded policy.
+
+In the [48 transfer runs](../results/transfer_guarded.jsonl), the guard switched 20 times.
+Compared with [the original runs](../results/transfer.jsonl), 17 hit ratios rose, one held
+steady, and two fell. The API model on chat gained 15.69 percentage points at 10% capacity
+but lost 1.30 points at 2%. The thinking model on coder lost 0.10 points at 1%. The other
+28 runs never switched and reproduced the original hit counts. A sustained deficit early
+in the trace does not guarantee that LRU will do better for the rest of it.
+
+To reproduce, run `target/release/pacer sweep --spec configs/transfer_guarded.json --out results/transfer_guarded.jsonl --threads 2` with the same traces and models as the transfer study.
