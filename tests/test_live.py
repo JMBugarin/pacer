@@ -217,6 +217,24 @@ def test_verified_output_uses_full_prefill(engine, output):
     assert mx.array_equal(got.k_new[2], full.k_new[2][16:]).item()
 
 
+def test_exact_calibration_stops_at_one_chunk(monkeypatch):
+    engine = Engine.__new__(Engine)
+    engine.chunk = 2048
+    engine.workspace = engine.calibrated_rows = 0
+    engine._stable = []
+    calls = []
+    monkeypatch.setattr(
+        "pacer.live.engine.stable_rows", lambda model, rows: calls.append(rows) or {}
+    )
+    engine.model = nn.Module()
+    engine.model.model = nn.Module()
+    engine._output = "exact"
+    engine.reserve(3277)
+    engine.reserve(4000)
+    assert calls == [engine.chunk]
+    assert not engine.exact_supported(3277)
+
+
 def test_stable_rows_cover_every_projection(engine, output):
     output("exact")
     mods = [m for _, m in engine.model.model.named_modules() if isinstance(m, nn.QuantizedLinear)]

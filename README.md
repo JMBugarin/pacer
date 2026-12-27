@@ -97,8 +97,11 @@ What this shows:
   from the row count. Below 65-257 rows, depending on the weight shape, it splits the reduction,
   so a short cached suffix rounds differently from a long full prefill.
 - **Exact output closes the gap.** `--exact-output` pads each quantized matmul up to its
-  calibrated row-stable threshold. Cached logits then equal full prefill bit for bit, and a hit
-  still costs less than a miss.
+  calibrated row-stable threshold. Cached logits then equal full prefill bit for bit.
+  Outside the calibrated range the engine recomputes the full prompt.
+- **Held-out exact replay.** All 91 sampled cached outputs served on trace A matched full
+  prefill bitwise. The other 109 sampled hits used full recomputation. Pacer took 160.5 ms
+  on average to return the first token versus LRU's 156.6 ms. [C9 details](docs/criteria.md).
 - **Frozen v4 result.** On a new frozen synthetic workload (protocol v4), Pacer was 0.37-0.44 ms
   faster than LRU in mean time to first token in all four paired repeats, about 2.5%. Median and
   p95 were unchanged. All 664 served hits were audited and were bitwise equal to a full prefill.

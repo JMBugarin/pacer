@@ -181,7 +181,10 @@ def main() -> None:
             "cap_blocks": cap,
             "min_cap_blocks": need,
             "n_keys": tr.n_keys,
-            "policies": [vars(s) for s in specs],
+            "policies": [
+                {**vars(s), "model": os.path.relpath(s.model, ROOT) if s.model else None}
+                for s in specs
+            ],
             "repeats": a.repeats,
             "model": a.model,
             "chunk": a.chunk,

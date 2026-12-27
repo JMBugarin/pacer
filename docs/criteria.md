@@ -46,3 +46,28 @@ Each is measured from the result files by `python -m pacer.report fill`.
 C9 follow-up (Nov 2026, outside the generated table): root cause and frozen v3 results are in [serving v3](evidence/serving-v3/REPORT.md). Verified-output mode meets token agreement by construction and loses the latency gain. Cached mode measured 96.97% on the new workload, so C9 stays partial.
 
 C9 follow-up 2 ([serving v4](evidence/serving-v4/REPORT.md)): exact output, which pads each quantized matmul up to the row count where MLX's kernel choice stops depending on it, makes cached prefill bitwise equal to full prefill. That held on 77/77 checks and 664/664 audited hits. On the frozen synthetic v4 workload, Pacer's mean TTFT was below LRU's in all four paired repeats (−0.37 to −0.44 ms). This was not re-run on the held-out trace-A replay this criterion was set on, so C9 stays partial in the table.
+
+### C9 follow-up 3 · held-out trace A with exact output
+
+[Replay data](../results/live/replay-exact.json) covers the original 400 requests starting
+at 3,600 s, with an 8% cache and two repeats. Of 200 sampled LRU hits, **91 served cached
+logits** and all 91 matched full prefill bit for bit. The other 109 used full recomputation.
+The diagnostic also computed the unused cached predictions for those 109. One differed
+in its top token, explaining the raw 199/200. No sampled request served a different token.
+This is a sample, not an audit of every hit or every policy.
+
+Mean time to first token was 160.53 ms for Pacer and 156.58 ms for LRU, **2.52% slower**
+(95% paired bootstrap interval from 1.55% to 3.54% slower). Both medians rounded to
+35.8 ms. Other CPU work ran concurrently and the request bootstrap does not capture
+drift between repeats. The original table describes cached mode. Exact mode meets
+the sampled agreement target here but shows no latency advantage.
+
+Reproduce from the repository root with the live dependencies installed:
+
+```sh
+python scripts/live_replay.py --limit 400 --start 3600 --tpot 0.002 --cap 0.08 \
+  --repeats 2 --check 200 --exact-output --out results/live/replay-exact.json
+```
+
+The measured run limited the MLX allocator cache to 512 MiB and memory to 12 GiB.
+Calibration stops at one chunk (2,048 rows here) because longer prompts recompute.

@@ -168,7 +168,8 @@ class Engine:
             self._calibrate()
 
     def _calibrate(self) -> None:
-        rows = max(MIN_CALIBRATED_ROWS, BLOCK * self.workspace)
+        # Longer prompts use full recomputation, never the cached exact path.
+        rows = max(MIN_CALIBRATED_ROWS, min(self.chunk, BLOCK * self.workspace))
         if rows <= self.calibrated_rows:
             return
         self.stable_rows = stable_rows(self.model.model, rows)
