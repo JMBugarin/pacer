@@ -125,5 +125,17 @@ us. K = 32 and burst reuse give up 0.3-1.0 points on chat at 1-2% for that.
 - A deployment with CPU or SSD offload tiers changes the miss cost per block; the policy would
   then score expected saved compute rather than reuse probability (the results show this matters
   already: weighted by compute, Pacer trails ATC'25 on chat at 2-10% and falls below LRU at 5%).
-- A guard for distribution shift (for example a sampled shadow LRU that the policy falls back to
-  when it is losing) is the next step before trusting one model across workloads.
+
+## Opt-in guard for distribution shift
+
+Use `pacer-guarded` in a sweep with the same parameters as `pacer`. A second simulator
+warms up an independent LRU cache of equal capacity. Starting at the evaluation boundary,
+the guard compares block hits in disjoint five-minute windows. If LRU leads by at least
+0.5 percentage points for two consecutive windows with at least 1,000 accesses each, the
+run switches permanently to LRU. A sparse window resets the streak.
+
+The result records the switch time in trace seconds as `fallback_at` when it fires.
+Eviction starts from the actual resident blocks and their last touch times. No blocks
+are copied from the shadow. This doubles cache state until the switch, and victim timings
+exclude the shadow. The thresholds are experimental. The published Pacer results use
+the unguarded policy.
