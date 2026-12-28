@@ -147,4 +147,13 @@ but lost 1.30 points at 2%. The thinking model on coder lost 0.10 points at 1%. 
 28 runs never switched and reproduced the original hit counts. A sustained deficit early
 in the trace does not guarantee that LRU will do better for the rest of it.
 
+The guard narrows the gap to LRU without closing it. Unguarded, 16 of the 48 runs end more
+than 0.5 points below LRU, the worst by 18.94. Guarded, 10 do, the worst by 3.25. Both worst
+cases are the API model on chat at 10%.
+
+It can also switch when nothing has shifted. In [16 runs with each trace's own
+model](../results/own_guarded.jsonl), 15 never switched and kept their hit counts. Chat at 5%
+switched at 4,200 s and fell from 46.16% to 45.43%, just below LRU's 45.60%.
+
 To reproduce, run `target/release/pacer sweep --spec configs/transfer_guarded.json --out results/transfer_guarded.jsonl --threads 2` with the same traces and models as the transfer study.
+For the second set, use `configs/own_guarded.json` and `results/own_guarded.jsonl`.

@@ -210,13 +210,16 @@ make check     # cargo fmt, clippy, cargo test, ruff, pytest
   server knows more (tool calls, system prompt identity), which could change what is
   predictable.
 - Models are workload-specific. In 48 transfer tests the [optional drift guard](docs/decisions.md#opt-in-guard-for-distribution-shift)
-  improved 17 hit ratios and lowered two. The headline runs leave it off.
+  improved 17 hit ratios and lowered two. It can also misfire: with each trace's own model it
+  switched in 1 of 16 runs and cost that one 0.73 points. The headline runs leave it off.
 - Some original settings sit at the edge of their grid (S3-FIFO's small-queue share
   in 7 of 16 cells, GDSF's depth weight in 15). A follow-up added 18 settings across
   four workloads and four capacities. Of 288 extra validation runs, 14 settings replaced
   previous winners. The held-out comparison still gave **13 wins, 3 inconclusive
-  differences and 0 losses** using paired 95% intervals. This reuses the same test hour.
-  Reproduce from the saved rows with
+  differences and 0 losses** using paired 95% intervals, for the fixed configuration and for
+  the per-cell one that the script prints. S3-FIFO's small-queue share is still at the edge of
+  the wider grid in 5 of 16 cells. This reuses the same test hour. Reproduce from the saved
+  rows with
   `PYTHONPATH=python python scripts/wider_grid.py --reuse results/test_extra.jsonl`.
   [Validation rows](results/validation_extra.jsonl) · [Changed test runs](results/test_extra.jsonl).
 

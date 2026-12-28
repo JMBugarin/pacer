@@ -69,5 +69,6 @@ python scripts/live_replay.py --limit 400 --start 3600 --tpot 0.002 --cap 0.08 \
   --repeats 2 --check 200 --exact-output --out results/live/replay-exact.json
 ```
 
-The measured run limited the MLX allocator cache to 512 MiB and memory to 12 GiB.
+The script limits the MLX allocator cache to 2 GiB or its workspace plus 1 GiB, whichever is
+larger, and sets no limit on total memory. The saved file does not record either value.
 Calibration stops at one chunk (2,048 rows here) because longer prompts recompute.
