@@ -1,0 +1,179 @@
+{
+ "traces": [
+  {
+   "path": "data/raw/qwen_traceA_blksz_16.jsonl",
+   "window": [
+    2700,
+    3600
+   ]
+  },
+  {
+   "path": "data/raw/qwen_traceB_blksz_16.jsonl",
+   "window": [
+    2700,
+    3600
+   ]
+  },
+  {
+   "path": "data/raw/qwen_coder_blksz_16.jsonl",
+   "window": [
+    2700,
+    3600
+   ]
+  },
+  {
+   "path": "data/raw/qwen_thinking_blksz_16.jsonl",
+   "window": [
+    2700,
+    3600
+   ]
+  }
+ ],
+ "caps": [
+  0.01,
+  0.02,
+  0.05,
+  0.1
+ ],
+ "time": false,
+ "policies": [
+  {
+   "name": "s3fifo",
+   "label": "s3fifo-s0.005-t1",
+   "params": {
+    "small": 0.005,
+    "threshold": 1
+   }
+  },
+  {
+   "name": "s3fifo",
+   "label": "s3fifo-s0.005-t2",
+   "params": {
+    "small": 0.005,
+    "threshold": 2
+   }
+  },
+  {
+   "name": "s3fifo",
+   "label": "s3fifo-s0.005-t3",
+   "params": {
+    "small": 0.005,
+    "threshold": 3
+   }
+  },
+  {
+   "name": "s3fifo",
+   "label": "s3fifo-s0.95-t1",
+   "params": {
+    "small": 0.95,
+    "threshold": 1
+   }
+  },
+  {
+   "name": "s3fifo",
+   "label": "s3fifo-s0.95-t2",
+   "params": {
+    "small": 0.95,
+    "threshold": 2
+   }
+  },
+  {
+   "name": "s3fifo",
+   "label": "s3fifo-s0.95-t3",
+   "params": {
+    "small": 0.95,
+    "threshold": 3
+   }
+  },
+  {
+   "name": "lruqd",
+   "label": "lruqd-s0.01",
+   "params": {
+    "small": 0.01
+   }
+  },
+  {
+   "name": "lruqd",
+   "label": "lruqd-s0.05",
+   "params": {
+    "small": 0.05
+   }
+  },
+  {
+   "name": "lruqd",
+   "label": "lruqd-s0.995",
+   "params": {
+    "small": 0.995
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c0.125",
+   "params": {
+    "c1": 0.125
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c0.25",
+   "params": {
+    "c1": 0.25
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1",
+   "params": {
+    "c1": 1
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1over4096",
+   "params": {
+    "c1": 0.000244140625
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1over1024",
+   "params": {
+    "c1": 0.0009765625
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1over512",
+   "params": {
+    "c1": 0.001953125
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1over1048576",
+   "params": {
+    "c1": 9.5367431640625e-07
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1over65536",
+   "params": {
+    "c1": 1.52587890625e-05
+   }
+  },
+  {
+   "name": "gdsf",
+   "label": "gdsf-c1over16384",
+   "params": {
+    "c1": 6.103515625e-05
+   }
+  }
+ ],
+ "wa_fits": {
+  "traceA": "models/wa_traceA.json",
+  "traceB": "models/wa_traceB.json",
+  "coder": "models/wa_coder.json",
+  "thinking": "models/wa_thinking.json"
+ }
+}
