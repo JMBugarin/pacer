@@ -118,6 +118,10 @@ variant chosen on validation, and the 10 test cells where validation picked it w
 This made the baseline stronger (coder at 1%: 33.7% to 37.3%), the headline tally did not
 change, and the re-run is not in `results/pipeline.log`.
 
+**A repeat (November 15):** all 272 runs of uses 5 and 6 were done again from commit `1e0ce7a`,
+with the same models and settings. Hits, evictions and every 5-minute bucket are the same, and
+only the times differ (`results/rerun/final_test.jsonl`).
+
 ## 7. Findings that changed the story
 
 - Session pacing was the starting hypothesis (the name comes from it). It holds on chat in a
