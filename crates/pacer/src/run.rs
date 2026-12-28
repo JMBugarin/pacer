@@ -28,6 +28,8 @@ pub struct RunResult {
     pub cap_blocks: u64,
     pub window: (f64, f64),
     pub hit_ratio: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fallback_at: Option<f64>,
     pub wall_s: f64,
     pub ns_per_decision: f64,
     #[serde(flatten)]
@@ -40,9 +42,18 @@ pub fn cap_blocks(tr: &Trace, frac: f64) -> u64 {
 
 pub fn run(tr: &Arc<Trace>, spec: &RunSpec, res: &Resources) -> Result<RunResult> {
     let cap = cap_blocks(tr, spec.cap_frac);
-    let mut pol = policy::make(&spec.policy, &spec.params, tr, cap, res)?;
+    let guarded = spec.policy == "pacer-guarded";
+    let name = if guarded { "pacer" } else { &spec.policy };
+    let mut pol = policy::make(name, &spec.params, tr, cap, res)?;
     let t0 = Instant::now();
-    let stats = simulate(tr, pol.as_mut(), cap, spec.window, spec.time_victims);
+    let (stats, fallback_at) = if guarded {
+        guarded_run(tr, pol.as_mut(), cap, spec.window, spec.time_victims)
+    } else {
+        (
+            simulate(tr, pol.as_mut(), cap, spec.window, spec.time_victims),
+            None,
+        )
+    };
     let wall = t0.elapsed().as_secs_f64();
     Ok(RunResult {
         trace: tr.name.clone(),
@@ -53,6 +64,7 @@ pub fn run(tr: &Arc<Trace>, spec: &RunSpec, res: &Resources) -> Result<RunResult
         cap_blocks: cap,
         window: spec.window,
         hit_ratio: stats.hit_ratio(),
+        fallback_at,
         wall_s: wall,
         ns_per_decision: if stats.decisions > 0 {
             stats.victim_ns as f64 / stats.decisions as f64
@@ -219,4 +231,90 @@ pub fn load_models(paths: &BTreeMap<String, String>) -> Result<BTreeMap<String, 
         m.insert(id.clone(), Arc::new(Gbdt::load(std::path::Path::new(p))?));
     }
     Ok(m)
+}
+
+/// Compare disjoint five-minute windows. The shadow only supplies counts, never cache contents.
+fn guarded_run(
+    tr: &Arc<Trace>,
+    learned: &mut dyn Policy,
+    cap: u64,
+    window: (f64, f64),
+    time_victims: bool,
+) -> (Stats, Option<f64>) {
+    let config = SimConfig {
+        cap,
+        window,
+        time_victims,
+    };
+    let mut live = Sim::new(tr.clone(), &config);
+    let mut shadow = Sim::new(
+        tr.clone(),
+        &SimConfig {
+            time_victims: false,
+            ..config
+        },
+    );
+    let mut lru = policy::Lru::new(tr.n_keys);
+    let mut until = window.0;
+    let mut losses = 0;
+    while until < window.1 && !live.finished() {
+        let (before, hits, other) = (live.stats.accesses, live.stats.hits, shadow.stats.hits);
+        until = (until + crate::sim::BUCKET_SECS).min(window.1);
+        live.run_until(learned, until);
+        shadow.run_until(&mut lru, until);
+        let accesses = live.stats.accesses - before;
+        let delta = (shadow.stats.hits - other).saturating_sub(live.stats.hits - hits);
+        if loses_window(accesses, delta) {
+            losses += 1;
+        } else {
+            losses = 0;
+        }
+        if losses == 2 && until < window.1 && !live.finished() {
+            drop(shadow);
+            drop(lru);
+            let mut fallback = policy::Lru::from_resident(&live.core);
+            live.run_until(&mut fallback, window.1);
+            return (live.stats, Some(until));
+        }
+    }
+    (live.stats, None)
+}
+
+fn loses_window(accesses: u64, deficit: u64) -> bool {
+    accesses >= 1000 && u128::from(deficit) * 200 >= u128::from(accesses)
+}
+
+#[test]
+fn drift_threshold_uses_blocks_and_ignores_small_windows() {
+    assert!(!loses_window(999, 500));
+    assert!(!loses_window(1001, 5));
+    assert!(loses_window(1000, 5));
+}
+
+#[test]
+fn drift_fallback_keeps_current_cache_and_scores_only_past_windows() {
+    use crate::trace::{build, RawReq};
+    // A hot key alternates with one-use keys. FIFO discards the hot key every
+    // other cycle, while LRU retains it. No future keys should enter at handoff.
+    let rows = (0..3600)
+        .map(|i| RawReq {
+            chat_id: i,
+            parent_chat_id: -1,
+            timestamp: i as f64 / 4.0,
+            input_length: 16,
+            output_length: 0,
+            rtype: 0,
+            turn: 0,
+            hash_ids: vec![if i % 2 == 0 { 1 } else { i as u64 + 2 }],
+        })
+        .collect();
+    let trace = Arc::new(build("shift".into(), rows, 0.02).unwrap());
+    let mut fifo = policy::Fifo::new(trace.n_keys);
+    let (stats, at) = guarded_run(&trace, &mut fifo, 2, (0.0, 900.0), false);
+    assert_eq!(at, Some(600.0));
+    assert_eq!(stats.accesses, 3600);
+    assert!(stats.buckets[2].hits >= 599);
+    let mut lru = policy::Lru::new(trace.n_keys);
+    let (_, at) = guarded_run(&trace, &mut lru, 2, (0.0, 900.0), false);
+    assert_eq!(at, None);
 }

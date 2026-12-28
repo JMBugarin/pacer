@@ -125,5 +125,35 @@ us. K = 32 and burst reuse give up 0.3-1.0 points on chat at 1-2% for that.
 - A deployment with CPU or SSD offload tiers changes the miss cost per block; the policy would
   then score expected saved compute rather than reuse probability (the results show this matters
   already: weighted by compute, Pacer trails ATC'25 on chat at 2-10% and falls below LRU at 5%).
-- A guard for distribution shift (for example a sampled shadow LRU that the policy falls back to
-  when it is losing) is the next step before trusting one model across workloads.
+
+## Opt-in guard for distribution shift
+
+Use `pacer-guarded` in a sweep with the same parameters as `pacer`. A second simulator
+warms up an independent LRU cache of equal capacity. Starting at the evaluation boundary,
+the guard compares block hits in disjoint five-minute windows. If LRU leads by at least
+0.5 percentage points for two consecutive windows with at least 1,000 accesses each, the
+run switches permanently to LRU. A sparse window resets the streak.
+
+The result records the switch time in trace seconds as `fallback_at` when it fires.
+Eviction starts from the actual resident blocks and their last touch times. No blocks
+are copied from the shadow. This doubles cache state until the switch, and victim timings
+exclude the shadow. The thresholds are experimental. The published Pacer results use
+the unguarded policy.
+
+In the [48 transfer runs](../results/transfer_guarded.jsonl), the guard switched 20 times.
+Compared with [the original runs](../results/transfer.jsonl), 17 hit ratios rose, one held
+steady, and two fell. The API model on chat gained 15.69 percentage points at 10% capacity
+but lost 1.30 points at 2%. The thinking model on coder lost 0.10 points at 1%. The other
+28 runs never switched and reproduced the original hit counts. A sustained deficit early
+in the trace does not guarantee that LRU will do better for the rest of it.
+
+The guard narrows the gap to LRU without closing it. Unguarded, 16 of the 48 runs end more
+than 0.5 points below LRU, the worst by 18.94. Guarded, 10 do, the worst by 3.25. Both worst
+cases are the API model on chat at 10%.
+
+It can also switch when nothing has shifted. In [16 runs with each trace's own
+model](../results/own_guarded.jsonl), 15 never switched and kept their hit counts. Chat at 5%
+switched at 4,200 s and fell from 46.16% to 45.43%, just below LRU's 45.60%.
+
+To reproduce, run `target/release/pacer sweep --spec configs/transfer_guarded.json --out results/transfer_guarded.jsonl --threads 2` with the same traces and models as the transfer study.
+For the second set, use `configs/own_guarded.json` and `results/own_guarded.jsonl`.

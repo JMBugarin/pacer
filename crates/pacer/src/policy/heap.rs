@@ -92,6 +92,22 @@ pub struct Lru {
 }
 
 impl Lru {
+    /// Seed only resident blocks, including pinned parents. Equal timestamps break by key.
+    pub(crate) fn from_resident(core: &Core) -> Self {
+        let mut keys: Vec<_> = core
+            .cached
+            .iter()
+            .enumerate()
+            .filter_map(|(k, &resident)| resident.then_some(k))
+            .collect();
+        keys.sort_unstable_by_key(|&k| (crate::sim::OrdF64(core.last_touch[k]), k));
+        let mut policy = Self::new(core.cached.len() as u32);
+        for k in keys {
+            policy.touch(k as u32);
+        }
+        policy
+    }
+
     pub fn new(n: u32) -> Self {
         Lru {
             h: LazyHeap::new(n),

@@ -1,0 +1,220 @@
+{
+ "traces": [
+  {
+   "path": "data/raw/qwen_traceA_blksz_16.jsonl",
+   "window": [
+    3600,
+    7200
+   ]
+  },
+  {
+   "path": "data/raw/qwen_traceB_blksz_16.jsonl",
+   "window": [
+    3600,
+    7200
+   ]
+  },
+  {
+   "path": "data/raw/qwen_coder_blksz_16.jsonl",
+   "window": [
+    3600,
+    7200
+   ]
+  },
+  {
+   "path": "data/raw/qwen_thinking_blksz_16.jsonl",
+   "window": [
+    3600,
+    7200
+   ]
+  }
+ ],
+ "caps": [
+  0.01,
+  0.02,
+  0.05,
+  0.1
+ ],
+ "time": true,
+ "policies": [
+  {
+   "name": "s3fifo",
+   "params": {
+    "small": 0.005,
+    "threshold": 3.0
+   },
+   "caps": [
+    0.01
+   ],
+   "traces": [
+    "traceA"
+   ]
+  },
+  {
+   "name": "s3fifo",
+   "params": {
+    "small": 0.95,
+    "threshold": 1.0
+   },
+   "caps": [
+    0.1
+   ],
+   "traces": [
+    "traceA"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 9.5367431640625e-07
+   },
+   "caps": [
+    0.01
+   ],
+   "traces": [
+    "traceB"
+   ]
+  },
+  {
+   "name": "s3fifo",
+   "params": {
+    "small": 0.005,
+    "threshold": 1.0
+   },
+   "caps": [
+    0.02
+   ],
+   "traces": [
+    "traceB"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 0.000244140625
+   },
+   "caps": [
+    0.02
+   ],
+   "traces": [
+    "traceB"
+   ]
+  },
+  {
+   "name": "s3fifo",
+   "params": {
+    "small": 0.005,
+    "threshold": 1.0
+   },
+   "caps": [
+    0.05
+   ],
+   "traces": [
+    "traceB"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 9.5367431640625e-07
+   },
+   "caps": [
+    0.05
+   ],
+   "traces": [
+    "traceB"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 0.000244140625
+   },
+   "caps": [
+    0.1
+   ],
+   "traces": [
+    "traceB"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 9.5367431640625e-07
+   },
+   "caps": [
+    0.01
+   ],
+   "traces": [
+    "coder"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 6.103515625e-05
+   },
+   "caps": [
+    0.01
+   ],
+   "traces": [
+    "thinking"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 9.5367431640625e-07
+   },
+   "caps": [
+    0.02
+   ],
+   "traces": [
+    "thinking"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 0.000244140625
+   },
+   "caps": [
+    0.05
+   ],
+   "traces": [
+    "thinking"
+   ]
+  },
+  {
+   "name": "s3fifo",
+   "params": {
+    "small": 0.005,
+    "threshold": 1.0
+   },
+   "caps": [
+    0.1
+   ],
+   "traces": [
+    "thinking"
+   ]
+  },
+  {
+   "name": "gdsf",
+   "params": {
+    "c1": 0.0009765625
+   },
+   "caps": [
+    0.1
+   ],
+   "traces": [
+    "thinking"
+   ]
+  }
+ ],
+ "wa_fits": {
+  "traceA": "models/wa_traceA.json",
+  "traceB": "models/wa_traceB.json",
+  "coder": "models/wa_coder.json",
+  "thinking": "models/wa_thinking.json"
+ }
+}

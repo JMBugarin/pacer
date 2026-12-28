@@ -97,8 +97,11 @@ What this shows:
   from the row count. Below 65-257 rows, depending on the weight shape, it splits the reduction,
   so a short cached suffix rounds differently from a long full prefill.
 - **Exact output closes the gap.** `--exact-output` pads each quantized matmul up to its
-  calibrated row-stable threshold. Cached logits then equal full prefill bit for bit, and a hit
-  still costs less than a miss.
+  calibrated row-stable threshold. Cached logits then equal full prefill bit for bit.
+  Outside the calibrated range the engine recomputes the full prompt.
+- **Held-out exact replay.** All 91 sampled cached outputs served on trace A matched full
+  prefill bitwise. The other 109 sampled hits used full recomputation. Pacer took 160.5 ms
+  on average to return the first token versus LRU's 156.6 ms. [C9 details](docs/criteria.md).
 - **Frozen v4 result.** On a new frozen synthetic workload (protocol v4), Pacer was 0.37-0.44 ms
   faster than LRU in mean time to first token in all four paired repeats, about 2.5%. Median and
   p95 were unchanged. All 664 served hits were audited and were bitwise equal to a full prefill.
@@ -206,9 +209,19 @@ make check     # cargo fmt, clippy, cargo test, ruff, pytest
 - The traces carry no prompt content, only lengths, types, turns and block hashes. A real
   server knows more (tool calls, system prompt identity), which could change what is
   predictable.
-- Per-workload models, and no guard yet against a model that stops fitting its traffic.
-- Some selected heuristic settings sit at the edge of their grid (S3-FIFO's small-queue share
-  in 7 of 16 cells, GDSF's depth weight in 15).
+- Models are workload-specific. In 48 transfer tests the [optional drift guard](docs/decisions.md#opt-in-guard-for-distribution-shift)
+  improved 17 hit ratios and lowered two. It can also misfire: with each trace's own model it
+  switched in 1 of 16 runs and cost that one 0.73 points. The headline runs leave it off.
+- Some original settings sit at the edge of their grid (S3-FIFO's small-queue share
+  in 7 of 16 cells, GDSF's depth weight in 15). A follow-up added 18 settings across
+  four workloads and four capacities. Of 288 extra validation runs, 14 settings replaced
+  previous winners. The held-out comparison still gave **13 wins, 3 inconclusive
+  differences and 0 losses** using paired 95% intervals, for the fixed configuration and for
+  the per-cell one that the script prints. S3-FIFO's small-queue share is still at the edge of
+  the wider grid in 5 of 16 cells. This reuses the same test hour. Reproduce from the saved
+  rows with
+  `PYTHONPATH=python python scripts/wider_grid.py --reuse results/test_extra.jsonl`.
+  [Validation rows](results/validation_extra.jsonl) · [Changed test runs](results/test_extra.jsonl).
 
 ## Data and license
 

@@ -169,3 +169,18 @@ before changing anything ([serving v4](evidence/serving-v4/REPORT.md)).
   repeat with auditing). Protocol v4 was frozen and pushed before its workload was generated;
   the final run met the pre-registered rule.
 
+## 10. Drift guard, wider baseline grids and exact output on trace A
+
+**Test-hour use 7 (December 27):** four sets of runs, all after the headline results.
+
+- **Drift guard on transferred models, 48 cells.** The thresholds were committed before the runs
+  and have not changed since.
+- **Wider baseline grids, 14 cells.** 18 extra settings ran on validation with
+  `target/release/pacer sweep --spec configs/validation_extra.json --out results/validation_extra.jsonl --threads 2`.
+  Only the 14 baselines whose validation winner changed were replayed. Five of those replays ran
+  before the last six GDSF settings were added. Selection reads validation rows only, so the
+  order could not affect it.
+- **Exact output on trace A, 400 requests.** Serving agreement and time to first token.
+- **Drift guard on each trace's own model, 16 cells.** Added after the first set, to see what the
+  guard costs when nothing has shifted. It misfires on chat at 5%. The rule was left as it was:
+  tuning it on these runs would be tuning on the test hour.
