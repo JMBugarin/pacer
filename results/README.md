@@ -9,6 +9,7 @@ t-intervals over the twelve 5-minute buckets of the test hour.
 |---|---|---|
 | `final_test.jsonl` | The reported test hour: `test_baselines.jsonl` + `test_pacer.jsonl` | `make test` |
 | `final_summary.json` | Summary of the above with paired intervals | `make summary` |
+| `rerun/final_test.jsonl` | The same 272 runs, repeated on November 15, 2026 from commit `1e0ce7a`; `tests/test_rerun.py` checks that only the times differ | `configs/test.json`, `configs/test_pacer.json` |
 | `test_baselines.jsonl` | Every baseline, oracle and bound on the test hour (10 ATC'25 cells re-run after the logged run, see the engineering log) | `configs/test.json` |
 | `test_pacer.jsonl` | Both Pacer configurations on the test hour | `configs/test_pacer.json` |
 | `validation_heuristics.jsonl` | Heuristics and their grids on the validation window | `configs/validation_heuristics.json` |

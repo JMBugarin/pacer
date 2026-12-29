@@ -4,7 +4,9 @@ All numbers are block hit ratios in %, on the held-out hour 2 of each trace, unl
 Tables between markers are generated from `results/` by `python -m pacer.report fill`.
 Raw output: `results/final_test.jsonl` (one JSON line per run, with 5-minute buckets) and
 `results/final_summary.json` (with confidence intervals). Intervals are paired 95%
-t-intervals over the twelve 5-minute buckets of the hour.
+t-intervals over the twelve 5-minute buckets of the hour. A repeat of all 272 runs on
+November 15, 2026 gave the same hits, evictions and buckets (`results/rerun/final_test.jsonl`,
+checked by `tests/test_rerun.py`).
 
 ## Main comparison
 
